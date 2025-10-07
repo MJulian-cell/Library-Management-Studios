@@ -1,0 +1,84 @@
+package dao;
+
+import model.Books;
+import mySQL.DBUtil;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class BookDAO {
+
+
+    public BookDAO() {
+    }
+
+    public List<Books> getAllBooks() {
+        List<Books> books = new ArrayList<>();
+
+        String sql = "SELECT * FROM books";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                Books book = new Books(
+                        rs.getInt("BookID"),
+                        rs.getInt("MemberID"),
+                        rs.getString("Title"),
+                        rs.getString("Author")
+                );
+                books.add(book);
+
+
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return books;
+    }
+    public void addBook(String title, String author) {
+        String sql = "INSERT INTO books ( Title, Author) VALUES (?, ?)";
+
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql))   {
+            stmt.setString(1, title);
+            stmt.setString(2, author);
+
+            stmt.executeUpdate();
+
+            System.out.println("Book added: " + title);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+    public void borrowBook(int bookID, int memberID) {
+
+
+        String sql = "UPDATE books SET MemberID = ? WHERE BookID = ?";
+        try (Connection conn = DBUtil.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setInt(1, memberID);
+                stmt.setInt(2, bookID);
+                stmt.executeUpdate();
+                System.out.println("Book " + bookID + "borrowed by Member " + memberID);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+//    public void deleteBook(int BookID) {
+//        String sql = "DELETE FROM books WHERE BookID = ?";
+//        try (Connection conn = DBUtil.getConnection();
+//             PreparedStatement stmt = conn.prepareStatement(sql)) {
+//            stmt.setInt(1, BookID);
+//            stmt.executeUpdate();
+//        } catch (SQLException e) {
+//            e.printStackTrace();
+//        }
+//    }
+}
